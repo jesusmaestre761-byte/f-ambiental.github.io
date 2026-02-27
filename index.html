@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AUDITORÍA PAGA - MÓVIL Y ESCRITORIO</title>
+    <style>
+        :root { 
+            --primary: #004d40; 
+            --secondary: #d84315; 
+            --accent: #ffb300;
+            --border: #b0bec5;
+            --bg-light: #f5f7f8;
+        }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            background: #e0e0e0; 
+            margin: 0; 
+            padding: 10px; 
+            font-size: 14px;
+            color: #263238;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        .paper-container { 
+            background: #ffffff; 
+            max-width: 1100px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15); 
+            border-top: 10px solid var(--primary);
+            border-radius: 8px;
+        }
+
+        /* ESTRUCTURA PARA IMPRESIÓN CON MEMBRETE REPETITIVO */
+        .print-wrapper { width: 100%; border-collapse: collapse; }
+        .print-wrapper > thead { display: table-header-group; }
+        .print-wrapper > tbody { display: table-row-group; }
+        
+        /* ENCABEZADO Y LOGOS */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+        .logo-box {
+            width: 100px;
+            height: 80px;
+            border: 2px dashed #90a4ae;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #78909c;
+            font-size: 11px;
+            text-align: center;
+            background: var(--bg-light);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .logo-box img { max-width: 100%; max-height: 100%; display: none; object-fit: contain; }
+        
+        .header-title { text-align: center; flex-grow: 1; }
+        .header-title h1 { color: var(--primary); font-size: 18px; margin: 0 0 5px 0; text-transform: uppercase; }
+        .header-title h2 { color: #546e7a; font-size: 13px; margin: 0 0 3px 0; }
+        .header-title p { margin: 0; font-size: 11px; font-weight: bold; color: var(--secondary); }
+
+        /* INFO DEL PROYECTO */
+        .info-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .info-table td { border: 1px solid var(--border); padding: 10px; }
+        .info-table .bg-gray { background: var(--bg-light); font-weight: bold; color: var(--primary); width: 15%; font-size: 12px;}
+        .info-input { width: 100%; border: none; background: transparent; font-size: 14px; outline: none; font-family: inherit; -webkit-appearance: none;}
+
+        /* TABLAS DE AUDITORÍA ESCRITORIO */
+        .section-title { 
+            background: var(--primary); color: white; padding: 10px 15px; font-size: 14px; 
+            margin-top: 25px; margin-bottom: 0; border-left: 6px solid var(--accent);
+            text-transform: uppercase; font-weight: bold; border-radius: 4px 4px 0 0;
+        }
+        .audit-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 10px; }
+        .audit-table th, .audit-table td { border: 1px solid var(--border); padding: 10px; vertical-align: top; }
+        .audit-table th { background: var(--bg-light); color: var(--primary); text-align: center; font-size: 12px; }
+        
+        /* SEMÁFORO Y CONTROLES (OPTIMIZADO iOS/ANDROID) */
+        .status-select { 
+            width: 100%; padding: 12px 8px; font-weight: bold; text-align: center; 
+            border: 1px solid #ccc; border-radius: 6px; cursor: pointer; font-size: 14px;
+            background-color: #fff; -webkit-appearance: none; appearance: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .status-cumple { background-color: #c8e6c9; color: #1b5e20; border-color: #1b5e20; }
+        .status-nocumple { background-color: #ffcdd2; color: #b71c1c; border-color: #b71c1c; }
+        .status-na { background-color: #eeeeee; color: #616161; }
+
+        textarea { 
+            width: 100%; min-height: 60px; border: 1px solid var(--border); padding: 10px; 
+            box-sizing: border-box; resize: vertical; font-family: inherit; font-size: 14px;
+            background-color: #fff; border-radius: 6px; margin-bottom: 8px;
+            -webkit-appearance: none;
+        }
+
+        /* CARGA DE FOTOS */
+        .upload-zone {
+            display: flex; align-items: center; justify-content: center;
+            background-color: #e3f2fd; border: 2px dashed #90caf9; border-radius: 6px;
+            padding: 12px; cursor: pointer; transition: 0.2s;
+        }
+        .upload-zone span { color: #1565c0; font-weight: bold; font-size: 14px; text-align: center;}
+        input[type="file"] { display: none; }
+        
+        .image-gallery { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .image-gallery img { 
+            width: calc(33.333% - 6px); height: 100px; border: 1px solid #cfd8dc; 
+            border-radius: 6px; object-fit: cover; cursor: pointer; 
+        }
+
+        /* BOTONES FLOTANTES */
+        .fab-container { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 1000; }
+        .btn-action { 
+            padding: 15px 20px; color: white; border: none; border-radius: 8px; 
+            cursor: pointer; font-weight: bold; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-print { background: #2e7d32; }
+        .btn-clear { background: var(--secondary); }
+
+        .signatures { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; }
+        .sig-box { width: 45%; text-align: center; border-top: 1px solid #000; padding-top: 8px; font-size: 12px;}
+        .sig-box input { width: 90%; text-align: center; border: none; border-bottom: 1px dotted #999; margin-top: 4px; font-size: 12px;}
+
+        /* ========================================================= */
+        /* ADAPTACIÓN MÓVIL (PANTALLAS PEQUEÑAS - CELULARES) */
+        /* ========================================================= */
+        @media screen and (max-width: 768px) {
+            body { padding: 5px; }
+            .paper-container { padding: 15px 10px; border-top: 8px solid var(--primary); }
+            
+            /* Ajuste de encabezado */
+            .header-container { flex-wrap: wrap; justify-content: center; text-align: center; }
+            .logo-box { width: 80px; height: 60px; }
+            .header-title { width: 100%; order: -1; margin-bottom: 10px; }
+            .header-title h1 { font-size: 16px; }
+
+            /* Transformar tabla de Info en bloque */
+            .info-table, .info-table tbody, .info-table tr, .info-table td { display: block; width: 100%; }
+            .info-table td { border: none; padding: 5px 0; }
+            .info-table .bg-gray { background: transparent; padding-bottom: 2px; color: #555; }
+            .info-input { border-bottom: 1px solid #ccc; border-radius: 0; padding-bottom: 5px; margin-bottom: 10px; }
+
+            /* Transformar Tabla de Auditoría en Tarjetas (Cards) */
+            .print-wrapper, .print-wrapper > thead, .print-wrapper > tbody { display: block; width: 100%; }
+            .audit-table, .audit-table tbody, .audit-table tr, .audit-table td { display: block; width: 100%; box-sizing: border-box; }
+            .audit-table thead { display: none; } /* Ocultar encabezados de columnas en móvil */
+            .audit-table tr { 
+                margin-bottom: 15px; border: 1px solid var(--border); 
+                border-radius: 8px; background: #fff; overflow: hidden;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            }
+            .audit-table td { border: none; border-bottom: 1px solid #eee; padding: 12px; }
+            .audit-table td:last-child { border-bottom: none; }
+            
+            /* Etiquetas simuladas para versión móvil */
+            .audit-table td::before { 
+                content: attr(data-label); 
+                display: block; font-weight: bold; color: var(--primary); 
+                font-size: 11px; margin-bottom: 5px; text-transform: uppercase;
+            }
+            .image-gallery img { width: calc(50% - 4px); height: 120px; } /* Imágenes más grandes en móvil */
+            
+            .signatures { flex-direction: column; gap: 40px; align-items: center; }
+            .sig-box { width: 80%; }
+        }
+
+        /* ========================================================= */
+        /* ESTILOS DE IMPRESIÓN (PDF) */
+        /* ========================================================= */
+        @media print {
+            body { background: white; padding: 0; font-size: 10px; }
+            .paper-container { box-shadow: none; border: none; padding: 0; max-width: 100%; width: 100%; }
+            .no-print, .upload-zone, .fab-container { display: none !important; }
+            
+            /* Forzar tabla para impresión incluso si estaba en móvil */
+            .print-wrapper { display: table; }
+            .print-wrapper > thead { display: table-header-group; }
+            .print-wrapper > tbody { display: table-row-group; }
+            .audit-table { display: table; }
+            .audit-table tbody { display: table-row-group; }
+            .audit-table tr { display: table-row; margin: 0; border: none; box-shadow: none;}
+            .audit-table td, .audit-table th { display: table-cell; border: 1px solid #000; padding: 6px; }
+            .audit-table td::before { display: none; } /* Ocultar etiquetas móviles */
+            
+            /* Ajustes de columnas para impresión */
+            .col-ficha { width: 10%; } .col-req { width: 40%; } .col-eval { width: 15%; } .col-obs { width: 35%; }
+
+            textarea { border: none; border-bottom: 1px dotted #999; background: transparent; resize: none; min-height: 25px; padding: 0; }
+            .info-input { border-bottom: 1px dotted #ccc; }
+            .status-select { border: none; background: transparent !important; color: #000 !important; font-weight: bold; padding: 0;}
+            .image-gallery img { border: 1px solid #000; height: 100px; width: auto; max-width: 48%; page-break-inside: avoid; }
+            
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="fab-container no-print">
+    <button class="btn-action btn-print" onclick="window.print()">🖨️ Generar PDF</button>
+    <button class="btn-action btn-clear" onclick="if(confirm('¿Borrar todo y reiniciar?')) location.reload()">🗑️ Limpiar</button>
+</div>
+
+<div class="paper-container">
+    <table class="print-wrapper">
+        <thead>
+            <tr>
+                <td>
+                    <div class="header-container">
+                        <div class="logo-box">
+                            <img id="logo1" src="">
+                            <label class="no-print" style="cursor:pointer; width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+                                <span>+ Logo Alcaldía</span>
+                                <input type="file" accept="image/*" onchange="loadLogo(this, 'logo1')">
+                            </label>
+                        </div>
+                        
+                        <div class="header-title">
+                            <h1>AUDITORÍA AMBIENTAL PAGA</h1>
+                            <h2>Vía Granada - Guatapé (La Soñadora - La Peña)</h2>
+                            <p>Control de Interventoría en Campo</p>
+                        </div>
+                        
+                        <div class="logo-box">
+                            <img id="logo2" src="">
+                            <label class="no-print" style="cursor:pointer; width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+                                <span>+ Logo Interventoría</span>
+                                <input type="file" accept="image/*" onchange="loadLogo(this, 'logo2')">
+                            </label>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </thead>
+        
+        <tbody>
+            <tr>
+                <td>
+                    <table class="info-table">
+                        <tr>
+                            <td class="bg-gray">Contratista:</td>
+                            <td><input type="text" class="info-input" placeholder="Nombre de la empresa"></td>
+                            <td class="bg-gray">Fecha:</td>
+                            <td><input type="date" class="info-input" id="fecha-hoy"></td>
+                        </tr>
+                        <tr>
+                            <td class="bg-gray">Tramo/Abscisa:</td>
+                            <td><input type="text" class="info-input" placeholder="Ej: K5+211"></td>
+                            <td class="bg-gray">Auditor/Interventor:</td>
+                            <td><input type="text" class="info-input" placeholder="Nombre y Apellido"></td>
+                        </tr>
+                    </table>
+
+                    <div class="section-title">1. GESTIÓN SOCIAL Y DOCUMENTAL (DAGA / PGS)</div>
+                    <table class="audit-table">
+                        <thead>
+                            <tr>
+                                <th class="col-ficha">FICHA</th>
+                                <th class="col-req">PARÁMETRO A EVALUAR</th>
+                                <th class="col-eval">ESTADO</th>
+                                <th class="col-obs">OBSERVACIONES Y FOTOS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-label="Ficha:" class="col-ficha">PGS-7.3-16</td>
+                                <td data-label="Requisito:" class="col-req"><b>Actas de Vecindad:</b> ¿Levantadas al 100% en predios aledaños ANTES de iniciar obras, con fotos y firmas?</td>
+                                <td data-label="Estado:" class="col-eval">
+                                    <select class="status-select" onchange="changeColor(this)">
+                                        <option value="">--</option><option value="cumple">CUMPLE</option><option value="nocumple">NO CUMPLE</option><option value="na">N/A</option>
+                                    </select>
+                                </td>
+                                <td data-label="Evidencias:" class="col-obs">
+                                    <textarea placeholder="Observaciones del hallazgo..."></textarea>
+                                    <label class="upload-zone no-print"><span>📸 Galería / Cámara</span><input type="file" multiple accept="image/*" onchange="handleFiles(this)"></label>
+                                    <div class="image-gallery"></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td data-label="Ficha:" class="col-ficha">DAGA-1.3</td>
+                                <td data-label="Requisito:" class="col-req"><b>Fuentes de Material:</b> ¿El proveedor cuenta con Título Minero y Licencia Ambiental vigente (Cornare)?</td>
+                                <td data-label="Estado:" class="col-eval">
+                                    <select class="status-select" onchange="changeColor(this)">
+                                        <option value="">--</option><option value="cumple">CUMPLE</option><option value="nocumple">NO CUMPLE</option><option value="na">N/A</option>
+                                    </select>
+                                </td>
+                                <td data-label="Evidencias:" class="col-obs">
+                                    <textarea placeholder="Observaciones del hallazgo..."></textarea>
+                                    <label class="upload-zone no-print"><span>📸 Galería / Cámara</span><input type="file" multiple accept="image/*" onchange="handleFiles(this)"></label>
+                                    <div class="image-gallery"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="section-title">2. MANEJO DE MATERIALES Y ESCOMBROS (PAC)</div>
+                    <table class="audit-table">
+                        <thead>
+                            <tr>
+                                <th class="col-ficha">FICHA</th>
+                                <th class="col-req">PARÁMETRO A EVALUAR</th>
+                                <th class="col-eval">ESTADO</th>
+                                <th class="col-obs">OBSERVACIONES Y FOTOS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-label="Ficha:" class="col-ficha">PAC-2.1-04</td>
+                                <td data-label="Requisito:" class="col-req"><b>Acopios:</b> ¿Aislados del suelo (estibas), cubiertos con plástico, y su volumen no supera lo de 1 o 2 jornadas?</td>
+                                <td data-label="Estado:" class="col-eval">
+                                    <select class="status-select" onchange="changeColor(this)">
+                                        <option value="">--</option><option value="cumple">CUMPLE</option><option value="nocumple">NO CUMPLE</option><option value="na">N/A</option>
+                                    </select>
+                                </td>
+                                <td data-label="Evidencias:" class="col-obs">
+                                    <textarea placeholder="Observaciones del hallazgo..."></textarea>
+                                    <label class="upload-zone no-print"><span>📸 Galería / Cámara</span><input type="file" multiple accept="image/*" onchange="handleFiles(this)"></label>
+                                    <div class="image-gallery"></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td data-label="Ficha:" class="col-ficha">PAC-2.1-04</td>
+                                <td data-label="Requisito:" class="col-req"><b>Mezcla Concreto:</b> ¿Se usa plataforma metálica o geotextil (Prohibido en suelo directo)? ¿Formaletas herméticas?</td>
+                                <td data-label="Estado:" class="col-eval">
+                                    <select class="status-select" onchange="changeColor(this)">
+                                        <option value="">--</option><option value="cumple">CUMPLE</option><option value="nocumple">NO CUMPLE</option><option value="na">N/A</option>
+                                    </select>
+                                </td>
+                                <td data-label="Evidencias:" class="col-obs">
+                                    <textarea placeholder="Observaciones del hallazgo..."></textarea>
+                                    <label class="upload-zone no-print"><span>📸 Galería / Cámara</span><input type="file" multiple accept="image/*" onchange="handleFiles(this)"></label>
+                                    <div class="image-gallery"></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td data-label="Ficha:" class="col-ficha">PAC-2.3-06</td>
+                                <td data-label="Requisito:" class="col-req"><b>Transporte y Disposición:</b> ¿Volquetas con carpa (baja 30cm)? ¿Se dispone en sitio legalizado (Ej. ECORCD)?</td>
+                                <td data-label="Estado:" class="col-eval">
+                                    <select class="status-select" onchange="changeColor(this)">
+                                        <option value="">--</option><option value="cumple">CUMPLE</option><option value="nocumple">NO CUMPLE</option><option value="na">N/A</option>
+                                    </select>
+                                </td>
+                                <td data-label="Evidencias:" class="col-obs">
+                                    <textarea placeholder="Observaciones del hallazgo..."></textarea>
+                                    <label class="upload-zone no-print"><span>📸 Galería / Cámara</span><input type="file" multiple accept="image/*" onchange="handleFiles(this)"></label>
+                                    <div class="image-gallery"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="section-title">3. RECURSO HÍDRICO Y RESIDUOS P. (PGH/PAC)</div>
+                    <table class="audit-table">
+                        <thead>
+                            <tr>
+                                <th class="col-ficha">FICHA</th>
+                                <th class="col-req">PARÁMETRO A EVALUAR</th>
+                                <th class="col-eval">ESTADO</th>
+                                <th class="col-obs">OBSERVACIONES Y FOTOS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-label="Ficha:" class="col-ficha">PGH-3.2-09</td>
+                                <td data-label="Requisito:" class="col-req"><b>Baños Portátiles:</b> ¿Existe 1 baño por cada 15 trabajadores, con mtto. verificable 2 veces/semana?</td>
+                                <td data-label="Estado:" class="col-eval">
+                                    <select class="status-select" onchange="changeColor(this)">
+                                        <option value="">--</option><option value="cumple">CUMPLE</option><option value="nocumple">NO CUMPLE</option><option value="na">N/A</option>
+                                    </select>
+                                </td>
+                                <td data-label="Evidencias:" class="col-obs">
+                                    <textarea placeholder="Observaciones del hallazgo..."></textarea>
+                                    <label class="upload-zone no-print"><span>📸 Galería / Cámara</span><input type="file" multiple accept="image/*" onchange="handleFiles(this)"></label>
+                                    <div class="image-gallery"></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td data-label="Ficha:" class="col-ficha">PAC-2.5-08</td>
+                                <td data-label="Requisito:" class="col-req"><b>RESPEL:</b> ¿Almacenados bajo techo, en bolsas rojas (calibre >1.8) y máximo 8 días en obra?</td>
+                                <td data-label="Estado:" class="col-eval">
+                                    <select class="status-select" onchange="changeColor(this)">
+                                        <option value="">--</option><option value="cumple">CUMPLE</option><option value="nocumple">NO CUMPLE</option><option value="na">N/A</option>
+                                    </select>
+                                </td>
+                                <td data-label="Evidencias:" class="col-obs">
+                                    <textarea placeholder="Observaciones del hallazgo..."></textarea>
+                                    <label class="upload-zone no-print"><span>📸 Galería / Cámara</span><input type="file" multiple accept="image/*" onchange="handleFiles(this)"></label>
+                                    <div class="image-gallery"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="section-title">4. SEÑALIZACIÓN, MAQUINARIA Y CONTINGENCIA</div>
+                    <table class="audit-table">
+                        <thead>
+                            <tr>
+                                <th class="col-ficha">FICHA</th>
+                                <th class="col-req">PARÁMETRO A EVALUAR</th>
+                                <th class="col-eval">ESTADO</th>
+                                <th class="col-obs">OBSERVACIONES Y FOTOS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-label="Ficha:" class="col-ficha">PAC-2.3-06</td>
+                                <td data-label="Requisito:" class="col-req"><b>Cerramientos:</b> ¿Cinta naranja (mín 12cm ancho) soportada en parales de 1.20m distanciados c/3-5 metros?</td>
+                                <td data-label="Estado:" class="col-eval">
+                                    <select class="status-select" onchange="changeColor(this)">
+                                        <option value="">--</option><option value="cumple">CUMPLE</option><option value="nocumple">NO CUMPLE</option><option value="na">N/A</option>
+                                    </select>
+                                </td>
+                                <td data-label="Evidencias:" class="col-obs">
+                                    <textarea placeholder="Observaciones del hallazgo..."></textarea>
+                                    <label class="upload-zone no-print"><span>📸 Galería / Cámara</span><input type="file" multiple accept="image/*" onchange="handleFiles(this)"></label>
+                                    <div class="image-gallery"></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td data-label="Ficha:" class="col-ficha">PMIT-4.2</td>
+                                <td data-label="Requisito:" class="col-req"><b>Maquinaria:</b> ¿Prohibido mtto. correctivo en vía? ¿Cuenta con alarma de reversa y extintor 10lb?</td>
+                                <td data-label="Estado:" class="col-eval">
+                                    <select class="status-select" onchange="changeColor(this)">
+                                        <option value="">--</option><option value="cumple">CUMPLE</option><option value="nocumple">NO CUMPLE</option><option value="na">N/A</option>
+                                    </select>
+                                </td>
+                                <td data-label="Evidencias:" class="col-obs">
+                                    <textarea placeholder="Observaciones del hallazgo..."></textarea>
+                                    <label class="upload-zone no-print"><span>📸 Galería / Cámara</span><input type="file" multiple accept="image/*" onchange="handleFiles(this)"></label>
+                                    <div class="image-gallery"></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td data-label="Ficha:" class="col-ficha">Plan Cont.</td>
+                                <td data-label="Requisito:" class="col-req"><b>Kit Derrames y Botiquín:</b> ¿Usa ARENA (no aserrín)? ¿Botiquín sin medicamentos orales (solo gasas, isodine, inmovilizadores)?</td>
+                                <td data-label="Estado:" class="col-eval">
+                                    <select class="status-select" onchange="changeColor(this)">
+                                        <option value="">--</option><option value="cumple">CUMPLE</option><option value="nocumple">NO CUMPLE</option><option value="na">N/A</option>
+                                    </select>
+                                </td>
+                                <td data-label="Evidencias:" class="col-obs">
+                                    <textarea placeholder="Observaciones del hallazgo..."></textarea>
+                                    <label class="upload-zone no-print"><span>📸 Galería / Cámara</span><input type="file" multiple accept="image/*" onchange="handleFiles(this)"></label>
+                                    <div class="image-gallery"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="signatures">
+                        <div class="sig-box">
+                            <br><br>
+                            Firma Interventor / Supervisor<br>
+                            <input type="text" placeholder="Nombre completo"><br>
+                            <input type="text" placeholder="Matrícula Profesional / Tarjeta">
+                        </div>
+                        <div class="sig-box">
+                            <br><br>
+                            Firma Residente / Contratista<br>
+                            <input type="text" placeholder="Nombre completo"><br>
+                            <input type="text" placeholder="Cédula de Ciudadanía">
+                        </div>
+                    </div>
+
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // Fecha automática
+    document.getElementById('fecha-hoy').valueAsDate = new Date();
+
+    // Carga de Logos
+    function loadLogo(input, imgId) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById(imgId);
+                img.src = e.target.result;
+                img.style.display = 'block';
+                input.parentElement.style.display = 'none'; // Oculta el botón
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // Carga múltiple de fotos desde Galería/Cámara
+    function handleFiles(input) {
+        const gallery = input.parentElement.nextElementSibling;
+        
+        if (input.files) {
+            Array.from(input.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.title = "Toca para eliminar";
+                    
+                    // Al tocar la imagen (dedo o click), permite borrarla
+                    img.onclick = function() {
+                        if(confirm("¿Eliminar esta evidencia?")) {
+                            this.remove();
+                        }
+                    };
+                    gallery.appendChild(img);
+                }
+                reader.readAsDataURL(file);
+            });
+        }
+        input.value = ""; // Resetea el input para permitir subir más fotos
+    }
+
+    // Semáforo de estados
+    function changeColor(selectElement) {
+        selectElement.classList.remove('status-cumple', 'status-nocumple', 'status-na');
+        if (selectElement.value === 'cumple') selectElement.classList.add('status-cumple');
+        else if (selectElement.value === 'nocumple') selectElement.classList.add('status-nocumple');
+        else if (selectElement.value === 'na') selectElement.classList.add('status-na');
+    }
+</script>
+
+</body>
+</html>
