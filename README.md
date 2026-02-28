@@ -17,7 +17,7 @@ Este formulario permite registrar informaci√≥n ambiental de manera sencilla y r√
 1. Abrir el enlace del proyecto en el navegador:
 
 ```
-https://jesusmaestre761-byte.github.io/F-AMBIENTAL/
+https://jesusmaestre761-byte.github.io/f-ambiental.github.io/
 ```
 
 2. Completar los campos solicitados.
